@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local tooling and secrets
+.claude/settings.local.json
+.env
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
