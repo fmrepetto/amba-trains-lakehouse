@@ -4,8 +4,8 @@
 
 - Source: `https://quetren.com/map-trains.json`. Unofficial, snapshot-only (no history endpoint),
   no published terms of use and no documented rate limits. Data is credited to Trenes Argentinos.
-- Measured on 2026-12-22 and 2026-12-23 (night hours only):
-  - `updated_at` changes every ~198 s (intervals of 3m18s to 3m20s across 5 refreshes).
+- Measured on 2026-12-22 and 2026-12-23 (overnight):
+  - `updated_at` changes every ~198 s (intervals of 3m18s to 3m20s across 5 intervals).
   - The content hash changes exactly when `updated_at` changes, never in between.
   - Polling every 1 minute returned ~2 duplicates out of every 3 requests.
 - Requirement: history is built by storing every raw response, unmodified.
@@ -37,15 +37,19 @@ Open point (not decided here): partition by the `updated_at` date in UTC or in
   event time.
 - **Parse and store only selected fields:** smaller, but loses the raw source and breaks
   reprocessing and schema-drift analysis.
-- **Compress objects (e.g. gzip) in bronze:** lossless and smaller, but changes the stored format.
-  To be evaluated once the daytime snapshot size is known.
+- **Compress objects (gzip) in bronze:** lossless; one evening snapshot went from 55,204 to
+  6,696 bytes (~8.2x smaller, ~88 MB/month instead of ~0.7 GB). Rejected for now: the saving is
+  small at this volume and it changes the stored format. Revisit if volume grows.
 
 ## Consequences
 
-- Storage growth: one overnight snapshot (few trains running) is 1,407 bytes. At ~436 snapshots
-  per day that is ~0.6 MB/day, which is a lower bound. A daytime snapshot is expected to be much
-  larger (82 trains were listed on the evening of 2026-12-20).
-- Bytes per snapshot must be re-measured during daytime before this ADR is accepted.
+- Storage growth (measured):
+  - Overnight snapshot (few trains running): 1,407 bytes.
+  - Evening snapshot (2026-12-23, ~20:17 local time): 55,204 bytes with 111 trains
+    (~497 bytes per train).
+  - Upper bound: ~436 snapshots/day x 55 KB = ~24 MB/day, ~0.7 GB/month. The real average will
+    be lower because of hours without service.
+- Rush-hour and weekend snapshot sizes are still to be measured.
 - The 3-minute interval only guarantees no loss while the refresh period stays above 180 s plus
   scheduler jitter. It will be revalidated with a daytime or weekend measurement.
 - Source outage: the source can go down, change, or block us at any time. Gaps in bronze cannot be
@@ -56,5 +60,5 @@ Open point (not decided here): partition by the `updated_at` date in UTC or in
 
 ## Status
 
-Proposed. To be marked Accepted after the polling interval and snapshot size are re-measured
-during daytime.
+Proposed. To be marked Accepted after the polling interval and snapshot size are re-measured at
+rush hour and on a weekend.
