@@ -15,7 +15,7 @@ which reports trains in the AMBA (Buenos Aires metropolitan area).
 
 - AWS: S3 buckets for the bronze, silver and gold layers
 - Terraform for all infrastructure
-- Python 3.12+
+- Python 3.13
 - ruff (lint and format), pytest (tests)
 - GitHub Actions (CI)
 - Open table format for silver: **not decided yet**. It will be chosen in an ADR. Do not assume Iceberg, Delta, Hudi or any other format.
