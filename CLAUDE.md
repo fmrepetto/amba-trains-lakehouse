@@ -38,6 +38,7 @@ Note: a Makefile will be added later. When it is added, keep this list and the M
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, ...).
 - Use short-lived branches: `feat/`, `fix/`, `docs/`, `chore/`.
 - Never commit to `main`. Every change goes through a pull request.
+- Pull request and issue bodies follow the templates in .github/. When creating them with gh, reproduce the template sections.
 - Data layers are bronze → silver → gold. Do not skip layers.
 - Infrastructure changes are made only through Terraform. No changes in the AWS console.
 - Every non-trivial decision gets an ADR in `docs/adr/NNNN-title.md`.
